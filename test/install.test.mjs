@@ -194,7 +194,7 @@ test('release installer preserves a working installation through reinstall, upgr
     assert.equal((await readFile(join(current, '.archive-sha256'), 'utf8')).trim(), await sha256(originalArchive));
     await assertCommands(version);
     const noSystemNode = await run('/bin/sh', ['-c', '. "$HOME/.local/share/corenym-digest/env"; corenym-digest --version; comd --version'], {
-      env: { ...env, PATH: '/usr/bin:/bin' },
+      env: { ...env, PATH: `${bin}:/usr/sbin:/sbin:/usr/bin:/bin` },
     });
     assert.deepEqual(successful(noSystemNode).trim().split(/\r?\n/), [version, version]);
     await assertNoStaging();

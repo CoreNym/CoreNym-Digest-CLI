@@ -1,6 +1,6 @@
 {
   "name": "corenym-digest",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review a local knowledge base by date, with traceable Markdown sources",
   "type": "module",
   "license": "Apache-2.0",

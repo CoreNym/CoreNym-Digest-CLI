@@ -114,11 +114,13 @@ async function bundleLinuxLibraries(runtime, systemExecutables) {
     for (const line of ownership.trim().split('\n')) {
       const separator = line.indexOf(': /');
       if (separator < 0) throw new Error(`Unable to determine the license owner of ${path}`);
-      const packageName = line.slice(0, separator);
-      const unqualifiedName = packageName.replace(/:[^:]+$/, '');
-      if (copyrightPackages.has(unqualifiedName)) continue;
-      copyrightPackages.add(unqualifiedName);
-      await copyFile(join('/usr/share/doc', unqualifiedName, 'copyright'), join(notices, `${unqualifiedName}.copyright`));
+      for (const packageName of line.slice(0, separator).split(', ')) {
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9.+:-]*$/.test(packageName)) continue;
+        const unqualifiedName = packageName.replace(/:[^:]+$/, '');
+        if (copyrightPackages.has(unqualifiedName)) continue;
+        copyrightPackages.add(unqualifiedName);
+        await copyFile(join('/usr/share/doc', unqualifiedName, 'copyright'), join(notices, `${unqualifiedName}.copyright`));
+      }
     }
   }
   // Debian copyright files can refer to these shared license texts.
