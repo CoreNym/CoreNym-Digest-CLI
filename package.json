@@ -1,0 +1,45 @@
+{
+  "name": "corenym-digest",
+  "version": "0.1.0",
+  "description": "Review a local knowledge base by date, with traceable Markdown sources",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "corenym-digest": "dist/cli.js",
+    "comd": "dist/cli.js",
+    "cndigest": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "knowledge-base-template"
+  ],
+  "scripts": {
+    "start": "node src/cli.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "build": "tsc",
+    "release:package": "node scripts/package-release.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^8.0.0",
+    "@napi-rs/keyring": "^2.1.2",
+    "clipboardy": "^5.0.0",
+    "commander": "^14.0.0",
+    "eventsource-parser": "^3.0.0",
+    "jose": "^6.1.0",
+    "luxon": "^3.7.0",
+    "minimatch": "^10.2.4",
+    "open": "^11.0.0",
+    "yaml": "^2.8.3",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.0",
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3"
+  }
+}

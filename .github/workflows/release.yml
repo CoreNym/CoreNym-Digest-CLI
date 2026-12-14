@@ -1,0 +1,76 @@
+name: Standalone release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            target: darwin-x64
+          - runner: macos-15
+            target: darwin-arm64
+          - runner: ubuntu-24.04
+            target: linux-x64
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - if: startsWith(matrix.target, 'linux-')
+        run: sudo apt-get update && sudo apt-get install -y xsel wl-clipboard
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run release:package
+      - run: node --test test/install.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: release/*
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+      - name: Publish verified platform packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat release/version.txt)
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo 'Release tag must match package.json version' >&2
+            exit 1
+          fi
+          cp install.sh release/install.sh
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo 'This version already has a release. Increment package.json version before publishing.' >&2
+            exit 1
+          fi
+          gh release create "v$version" release/* --target "$GITHUB_SHA" \
+            --title "CoreNym Digest CLI v$version" \
+            --notes 'Self-contained macOS and Linux packages for x64 and ARM64. Install with curl using the install.sh release asset. Includes Node.js and runtime dependencies.'
